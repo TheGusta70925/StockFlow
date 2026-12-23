@@ -1,2 +1,173 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --sf-brand-terracotta: #C24E12;
+  --sf-on-brand-terracotta: #FFFFFF;
+  --sf-primary: #9E3900;
+  --sf-primary-hover: #C24E12;
+  --sf-on-primary: #FFFFFF;
+  --sf-chart-outbound: #4A2511;
+  --sf-success: #15803D;
+  --sf-on-success: #FFFFFF;
+  --sf-success-container: #DCFCE7;
+  --sf-on-success-container: #14532D;
+  --sf-warning: #B45309;
+  --sf-on-warning: #FFFFFF;
+  --sf-warning-container: #FEF3C7;
+  --sf-on-warning-container: #78350F;
+  --sf-error: #BA1A1A;
+  --sf-on-error: #FFFFFF;
+  --sf-error-container: #FFDAD6;
+  --sf-on-error-container: #93000A;
+  --sf-nav-active-bg: #FCEAD9;
+  --sf-on-nav-active-bg: #9E3900;
+  --sf-alert-surface: #FDF0E6;
+  --sf-on-alert-surface: #93000A;
+  --sf-surface: #FFF8F5;
+  --sf-surface-lowest: #FFFFFF;
+  --sf-surface-low: #FCF2EB;
+  --sf-surface-container: #F6ECE6;
+  --sf-surface-high: #F0E6E0;
+  --sf-surface-highest: #EAE1DA;
+  --sf-surface-variant: #FDDCCF;
+  --sf-on-surface: #1F1B17;
+  --sf-on-surface-variant: #584239;
+  --sf-outline-variant: #DFC0B4;
+  --sf-outline: #8C7167;
+  --sf-scrim: rgba(31, 27, 23, 0.45);
+}
+
+.dark {
+  --sf-brand-terracotta: #D9652B;
+  --sf-on-brand-terracotta: #FFFFFF;
+  --sf-primary: #FFB598;
+  --sf-primary-hover: #FFC8B2;
+  --sf-on-primary: #591D00;
+  --sf-chart-outbound: #C8A28E;
+  --sf-success: #4ADE80;
+  --sf-on-success: #052E16;
+  --sf-success-container: #14532D;
+  --sf-on-success-container: #DCFCE7;
+  --sf-warning: #FBBF24;
+  --sf-on-warning: #451A03;
+  --sf-warning-container: #78350F;
+  --sf-on-warning-container: #FEF3C7;
+  --sf-error: #FFB4AB;
+  --sf-on-error: #690005;
+  --sf-error-container: #93000A;
+  --sf-on-error-container: #FFDAD6;
+  --sf-nav-active-bg: #4A2818;
+  --sf-on-nav-active-bg: #FFB598;
+  --sf-alert-surface: #331B13;
+  --sf-on-alert-surface: #FFB4AB;
+  --sf-surface: #17130F;
+  --sf-surface-lowest: #1E1A16;
+  --sf-surface-low: #231F1B;
+  --sf-surface-container: #2A2420;
+  --sf-surface-high: #342E2A;
+  --sf-surface-highest: #3E3732;
+  --sf-surface-variant: #4E2C1E;
+  --sf-on-surface: #EAE1DA;
+  --sf-on-surface-variant: #D7BFB3;
+  --sf-outline-variant: #544138;
+  --sf-outline: #A78B80;
+  --sf-scrim: rgba(10, 8, 6, 0.7);
+}
+
+@theme inline {
+  --color-brand-terracotta: var(--sf-brand-terracotta);
+  --color-on-brand-terracotta: var(--sf-on-brand-terracotta);
+  --color-primary: var(--sf-primary);
+  --color-primary-hover: var(--sf-primary-hover);
+  --color-on-primary: var(--sf-on-primary);
+  --color-chart-outbound: var(--sf-chart-outbound);
+  --color-success: var(--sf-success);
+  --color-on-success: var(--sf-on-success);
+  --color-success-container: var(--sf-success-container);
+  --color-on-success-container: var(--sf-on-success-container);
+  --color-warning: var(--sf-warning);
+  --color-on-warning: var(--sf-on-warning);
+  --color-warning-container: var(--sf-warning-container);
+  --color-on-warning-container: var(--sf-on-warning-container);
+  --color-error: var(--sf-error);
+  --color-on-error: var(--sf-on-error);
+  --color-error-container: var(--sf-error-container);
+  --color-on-error-container: var(--sf-on-error-container);
+  --color-nav-active-bg: var(--sf-nav-active-bg);
+  --color-on-nav-active-bg: var(--sf-on-nav-active-bg);
+  --color-alert-surface: var(--sf-alert-surface);
+  --color-on-alert-surface: var(--sf-on-alert-surface);
+  --color-surface: var(--sf-surface);
+  --color-surface-lowest: var(--sf-surface-lowest);
+  --color-surface-low: var(--sf-surface-low);
+  --color-surface-container: var(--sf-surface-container);
+  --color-surface-high: var(--sf-surface-high);
+  --color-surface-highest: var(--sf-surface-highest);
+  --color-surface-variant: var(--sf-surface-variant);
+  --color-on-surface: var(--sf-on-surface);
+  --color-on-surface-variant: var(--sf-on-surface-variant);
+  --color-outline-variant: var(--sf-outline-variant);
+  --color-outline: var(--sf-outline);
+  --color-scrim: var(--sf-scrim);
+
+  --font-display: "Alata", sans-serif;
+  --font-headline: "Alata", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+}
+
+@layer base {
+  html {
+    font-family: "Instrument Sans", sans-serif;
+    background-color: var(--sf-surface);
+    color: var(--sf-on-surface);
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--sf-brand-terracotta);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-card-shadow {
+  box-shadow: 0 1px 2px rgba(31, 27, 23, 0.04), 0 4px 12px rgba(31, 27, 23, 0.03);
+}
+
+.dark .sf-card-shadow {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
