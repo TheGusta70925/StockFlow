@@ -1,0 +1,34 @@
+# Documentation (local only)
+docs/
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.vite/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Testing and coverage
+coverage/
+playwright-report/
+test-results/
+
+# Logs and caches
+*.log
+npm-debug.log*
+.eslintcache
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
