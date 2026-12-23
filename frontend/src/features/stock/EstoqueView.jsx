@@ -14,6 +14,7 @@ import {
   PRODUCT_CATEGORIES
 } from "../../data/seedData";
 import { ProductThumb } from "../../components/ProductThumb";
+import { StatusTag } from "../../components/StatusTag";
 function EstoqueView({
   products,
   warehouse,
@@ -210,7 +211,7 @@ function EstoqueView({
                 <th scope="col" className="py-2.5 px-2.5 text-right">Saldo</th>
                 <th scope="col" className="py-2.5 px-2.5 text-right">Mínimo</th>
                 <th scope="col" className="py-2.5 px-2.5 text-right">Valor Unit.</th>
-                <th scope="col" className="py-2.5 px-2.5 text-center">Status</th>
+                <th scope="col" className="py-2.5 px-2.5 text-left">Status</th>
                 <th scope="col" className="py-2.5 px-2.5 text-right">Ações</th>
               </tr>
             </thead>
@@ -285,12 +286,11 @@ function EstoqueView({
                       <td className="py-3 px-2.5 text-right text-[12px] text-on-surface tabular-nums whitespace-nowrap">
                         {formatBRL(product.unitPrice)}
                       </td>
-                      <td className="py-3 px-2.5 text-center">
-                        <span
-      className={`inline-flex items-center justify-center min-w-[74px] px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${status === "esgotado" ? "bg-error text-on-error" : status === "baixo" ? "bg-warning text-on-warning" : "bg-success text-on-success"}`}
-    >
-                          {status === "esgotado" ? "Esgotado" : status === "baixo" ? "Baixo" : "Normal"}
-                        </span>
+                      <td className="py-3 px-2.5 text-left">
+                        <StatusTag
+                          tone={status === "esgotado" ? "error" : status === "baixo" ? "warning" : "success"}
+                          label={status === "esgotado" ? "Esgotado" : status === "baixo" ? "Estoque baixo" : "Em estoque"}
+                        />
                       </td>
                       <td className="py-3 px-2.5">
                         <div className="flex items-center justify-end gap-1.5">

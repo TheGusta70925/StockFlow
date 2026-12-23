@@ -10,7 +10,6 @@ import {
   Moon,
   Package,
   Plus,
-  Search,
   Settings,
   Sun,
   Warehouse,
@@ -90,7 +89,6 @@ function App() {
   );
   const [warehouse, setWarehouse] = useState(settings.defaultWarehouse);
   const [period, setPeriod] = useState("7d");
-  const [searchQuery, setSearchQuery] = useState("");
   const [estoqueInitialFilter, setEstoqueInitialFilter] = useState("todos");
   const [estoqueFilterNonce, setEstoqueFilterNonce] = useState(0);
   const [isWarehouseOpen, setIsWarehouseOpen] = useState(false);
@@ -102,7 +100,6 @@ function App() {
   const [sidebarImgError, setSidebarImgError] = useState(false);
   const [avatarImgError, setAvatarImgError] = useState(false);
   const [toast, setToast] = useState(null);
-  const searchInputRef = useRef(null);
   const warehouseMenuRef = useRef(null);
   const profileMenuRef = useRef(null);
   const showToast = useCallback((message, tone = "success") => {
@@ -130,10 +127,7 @@ function App() {
   }, [settings.theme]);
   useEffect(() => {
     const handleKey = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      } else if (e.key === "Escape") {
+      if (e.key === "Escape") {
         setIsWarehouseOpen(false);
         setIsProfileOpen(false);
         setLegalDialog(null);
@@ -411,7 +405,6 @@ function App() {
       settings: INITIAL_SETTINGS
     });
     setWarehouse(INITIAL_SETTINGS.defaultWarehouse);
-    setSearchQuery("");
     setPeriod("7d");
     setActiveRoute("dashboard");
     showToast("Dados iniciais restaurados.", "info");
@@ -532,33 +525,7 @@ function App() {
       }
       <header className="bg-surface-lowest border-b border-outline-variant px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         {
-          /* Global Search */
-        }
-        <div className="flex-1 min-w-[220px] max-w-md flex items-center gap-2 px-3.5 h-10 rounded-lg bg-surface border border-outline-variant focus-within:border-brand-terracotta transition-colors">
-          <Search className="w-4 h-4 text-on-surface-variant shrink-0" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar produtos, SKUs, movimentações..."
-            aria-label="Buscar produtos, SKUs, movimentações"
-            className="w-full bg-transparent text-[13px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
-          />
-          {searchQuery ? <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            aria-label="Limpar busca"
-            className="text-on-surface-variant hover:text-on-surface"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button> : <kbd className="hidden sm:inline-block shrink-0 font-mono text-[11px] px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant whitespace-nowrap">
-            Ctrl + K
-          </kbd>}
-        </div>
-
-        {
-          /* Global Controls & Profile */
+          /* Left Controls: Warehouse Selector & Primary CTA */
         }
         <div className="flex flex-wrap items-center gap-3">
           {
@@ -583,7 +550,7 @@ function App() {
             {isWarehouseOpen && <div
               role="listbox"
               aria-label="Selecionar depósito"
-              className="absolute right-0 mt-1.5 w-52 rounded-xl bg-surface-lowest border border-outline-variant shadow-lg py-1.5 z-30"
+              className="absolute left-0 mt-1.5 w-52 rounded-xl bg-surface-lowest border border-outline-variant shadow-lg py-1.5 z-30"
             >
               {WAREHOUSE_OPTIONS.map((option) => <button
                 key={option}
@@ -612,6 +579,40 @@ function App() {
             <Plus className="w-4 h-4 shrink-0" />
             <span>Nova Retirada</span>
           </button>
+        </div>
+
+        {
+          /* Right Controls: Theme, Settings & Profile */
+        }
+        <div className="flex items-center gap-2.5">
+          {
+            /* Theme Toggle */
+          }
+          <button
+            type="button"
+            onClick={() => {
+              const nextTheme = settings.theme === "dark" ? "light" : "dark";
+              handleUpdateSettings({ ...settings, theme: nextTheme });
+            }}
+            aria-label={settings.theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+            title={settings.theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+            className="inline-flex items-center justify-center p-1.5 rounded-lg bg-transparent text-on-surface-variant hover:text-on-surface transition-colors shrink-0"
+          >
+            {settings.theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+
+          {
+            /* Settings Button */
+          }
+          <button
+            type="button"
+            onClick={() => setActiveRoute("configuracoes")}
+            aria-label="Configurações"
+            title="Configurações"
+            className={`inline-flex items-center justify-center p-1.5 rounded-lg bg-transparent transition-colors shrink-0 ${activeRoute === "configuracoes" ? "text-on-nav-active-bg" : "text-on-surface-variant hover:text-on-surface"}`}
+          >
+            <Settings className="w-5 h-5" />
+          </button>
 
           {
             /* User Profile */
@@ -625,7 +626,7 @@ function App() {
                 setIsProfileOpen((o) => !o);
                 setIsWarehouseOpen(false);
               }}
-              className="flex items-center gap-2.5 pl-1 py-0.5 rounded-lg hover:bg-surface-low transition-colors whitespace-nowrap shrink-0"
+              className="flex items-center gap-2.5 pl-1.5 py-0.5 rounded-lg hover:bg-surface-low transition-colors whitespace-nowrap shrink-0"
             >
               {!avatarImgError ? <img
                 src={ASSETS.avatarMariana}
@@ -697,13 +698,13 @@ function App() {
       {
         /* Main Content */
       }
-      <main className="flex-1 py-8 px-14">
+      <main className="flex-1 py-8 px-18">
         {activeRoute === "dashboard" && <DashboardView
           products={products}
           movements={movements}
           warehouse={warehouse}
           period={period}
-          searchQuery={searchQuery}
+          searchQuery=""
           onChangePeriod={setPeriod}
           onViewAlerts={handleNavigateAlerts}
           onViewHistory={() => setActiveRoute("historico")}
@@ -716,7 +717,7 @@ function App() {
           key={estoqueFilterNonce}
           products={products}
           warehouse={warehouse}
-          globalSearch={searchQuery}
+          globalSearch=""
           initialStatusFilter={estoqueInitialFilter}
           onAddProduct={handleAddProduct}
           onDeleteProduct={handleDeleteProduct}
@@ -728,7 +729,7 @@ function App() {
         {activeRoute === "retiradas" && <RetiradasView
           withdrawals={withdrawals}
           warehouse={warehouse}
-          globalSearch={searchQuery}
+          globalSearch=""
           onOpenNovaRetirada={() => handleOpenNovaRetirada()}
           onApprove={handleApproveWithdrawal}
           onComplete={handleCompleteWithdrawal}
@@ -738,7 +739,7 @@ function App() {
         {activeRoute === "historico" && <HistoricoView
           movements={movements}
           warehouse={warehouse}
-          globalSearch={searchQuery}
+          globalSearch=""
         />}
 
         {activeRoute === "configuracoes" && <ConfiguracoesView

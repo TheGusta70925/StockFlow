@@ -13,6 +13,7 @@ import {
   WAREHOUSE_KPI_BASELINES
 } from "../../data/seedData";
 import { ProductThumb } from "../../components/ProductThumb";
+import { StatusTag } from "../../components/StatusTag";
 function DashboardView({
   products,
   movements,
@@ -348,9 +349,12 @@ function DashboardView({
       type="button"
       onClick={() => onQuickRestock(item)}
       title="Repor estoque rapidamente"
-      className={`inline-flex items-center justify-center min-w-[72px] px-2.5 py-1 rounded-full text-[11px] font-semibold transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 ${isOut ? "bg-error text-on-error" : "bg-warning text-on-warning"}`}
+      className="inline-flex items-center justify-start min-w-[100px] py-1 transition-opacity hover:opacity-80 shrink-0"
     >
-                        {isOut ? "Esgotado" : "Baixo"}
+                        <StatusTag
+                          tone={isOut ? "error" : "warning"}
+                          label={isOut ? "Esgotado" : "Estoque baixo"}
+                        />
                       </button>
                     </div>
                   </li>;
@@ -423,11 +427,10 @@ function DashboardView({
                         {mov.dateTime}
                       </td>
                       <td className="py-3 px-2.5">
-                        <span
-      className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${isEntry ? "bg-success text-on-success" : "bg-brand-terracotta text-on-brand-terracotta"}`}
-    >
-                          {isEntry ? "Entrada" : "Sa\xEDda"}
-                        </span>
+                        <StatusTag
+                          tone={isEntry ? "success" : "brand"}
+                          label={isEntry ? "Entrada" : "Sa\xEDda"}
+                        />
                       </td>
                       <td className="py-3 px-2.5">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">

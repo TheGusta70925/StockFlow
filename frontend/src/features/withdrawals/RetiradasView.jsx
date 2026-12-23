@@ -1,16 +1,17 @@
 import { useMemo, useState } from "react";
 import { Check, CheckCheck, Plus, XCircle } from "lucide-react";
+import { StatusTag } from "../../components/StatusTag";
 const STATUS_LABELS = {
   pendente: "Pendente",
   aprovada: "Aprovada",
   concluida: "Conclu\xEDda",
   cancelada: "Cancelada"
 };
-const STATUS_STYLES = {
-  pendente: "bg-warning text-on-warning",
-  aprovada: "bg-nav-active-bg text-on-nav-active-bg",
-  concluida: "bg-success text-on-success",
-  cancelada: "bg-surface-high text-on-surface-variant"
+const STATUS_TONES = {
+  pendente: "warning",
+  aprovada: "brand",
+  concluida: "success",
+  cancelada: "neutral"
 };
 function RetiradasView({
   withdrawals,
@@ -99,7 +100,7 @@ function RetiradasView({
                 <th scope="col" className="py-2.5 px-2.5">Depósito</th>
                 <th scope="col" className="py-2.5 px-2.5 text-right">Qtd.</th>
                 <th scope="col" className="py-2.5 px-2.5">Solicitante</th>
-                <th scope="col" className="py-2.5 px-2.5 text-center">Status</th>
+                <th scope="col" className="py-2.5 px-2.5 text-left">Status</th>
                 <th scope="col" className="py-2.5 px-2.5 text-right">Ações</th>
               </tr>
             </thead>
@@ -145,12 +146,11 @@ function RetiradasView({
                         <span className="text-on-surface-variant">{item.department}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-2.5 text-center">
-                      <span
-    className={`inline-flex items-center justify-center min-w-[82px] px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${STATUS_STYLES[item.status]}`}
-  >
-                        {STATUS_LABELS[item.status]}
-                      </span>
+                    <td className="py-3 px-2.5 text-left">
+                      <StatusTag
+                        tone={STATUS_TONES[item.status]}
+                        label={STATUS_LABELS[item.status]}
+                      />
                     </td>
                     <td className="py-3 px-2.5">
                       <div className="flex items-center justify-end gap-1.5">

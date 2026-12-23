@@ -39,40 +39,40 @@
 }
 
 .dark {
-  --sf-brand-terracotta: #D9652B;
+  --sf-brand-terracotta: #D86830;
   --sf-on-brand-terracotta: #FFFFFF;
-  --sf-primary: #FFB598;
-  --sf-primary-hover: #FFC8B2;
-  --sf-on-primary: #591D00;
-  --sf-chart-outbound: #C8A28E;
-  --sf-success: #4ADE80;
-  --sf-on-success: #052E16;
-  --sf-success-container: #14532D;
-  --sf-on-success-container: #DCFCE7;
-  --sf-warning: #FBBF24;
-  --sf-on-warning: #451A03;
-  --sf-warning-container: #78350F;
-  --sf-on-warning-container: #FEF3C7;
-  --sf-error: #FFB4AB;
-  --sf-on-error: #690005;
-  --sf-error-container: #93000A;
-  --sf-on-error-container: #FFDAD6;
-  --sf-nav-active-bg: #4A2818;
-  --sf-on-nav-active-bg: #FFB598;
-  --sf-alert-surface: #331B13;
-  --sf-on-alert-surface: #FFB4AB;
-  --sf-surface: #17130F;
-  --sf-surface-lowest: #1E1A16;
-  --sf-surface-low: #231F1B;
-  --sf-surface-container: #2A2420;
-  --sf-surface-high: #342E2A;
-  --sf-surface-highest: #3E3732;
-  --sf-surface-variant: #4E2C1E;
-  --sf-on-surface: #EAE1DA;
-  --sf-on-surface-variant: #D7BFB3;
-  --sf-outline-variant: #544138;
-  --sf-outline: #A78B80;
-  --sf-scrim: rgba(10, 8, 6, 0.7);
+  --sf-primary: #B85626;
+  --sf-primary-hover: #D26631;
+  --sf-on-primary: #FFFFFF;
+  --sf-chart-outbound: #6A6560;
+  --sf-success: #52B76E;
+  --sf-on-success: #0B2614;
+  --sf-success-container: #1F4A2E;
+  --sf-on-success-container: #B9F0C8;
+  --sf-warning: #E58E3C;
+  --sf-on-warning: #1C140E;
+  --sf-warning-container: #D98236;
+  --sf-on-warning-container: #1C140E;
+  --sf-error: #E05A4F;
+  --sf-on-error: #FFFFFF;
+  --sf-error-container: #9E2A2B;
+  --sf-on-error-container: #FFE8E6;
+  --sf-nav-active-bg: #3C2518;
+  --sf-on-nav-active-bg: #E07840;
+  --sf-alert-surface: #281D16;
+  --sf-on-alert-surface: #F0A050;
+  --sf-surface: #29231E;
+  --sf-surface-lowest: #211B17;
+  --sf-surface-low: #1C1612;
+  --sf-surface-container: #2E2722;
+  --sf-surface-high: #383029;
+  --sf-surface-highest: #433931;
+  --sf-surface-variant: #4A2C1D;
+  --sf-on-surface: #F3ECE6;
+  --sf-on-surface-variant: #A89B91;
+  --sf-outline-variant: #3B312A;
+  --sf-outline: #5C4E44;
+  --sf-scrim: rgba(12, 9, 7, 0.72);
 }
 
 @theme inline {

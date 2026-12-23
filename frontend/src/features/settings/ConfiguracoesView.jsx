@@ -12,7 +12,7 @@ function ConfiguracoesView({
     e.preventDefault();
     onUpdateSettings(draft);
   };
-  return <div className="flex flex-col gap-5 max-w-4xl">
+  return <div className="flex flex-col gap-5 w-full max-w-4xl mx-auto">
       <section className="flex flex-col gap-1">
         <h1 className="font-headline text-[28px] leading-[34px] text-on-surface">
           Configurações

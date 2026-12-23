@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown, Download, Search } from "lucide-react";
 import { formatBRNumber } from "../../data/seedData";
+import { StatusTag } from "../../components/StatusTag";
 function HistoricoView({ movements, warehouse, globalSearch }) {
   const [typeFilter, setTypeFilter] = useState("todos");
   const [localSearch, setLocalSearch] = useState("");
@@ -174,11 +175,10 @@ function HistoricoView({ movements, warehouse, globalSearch }) {
                         {mov.dateTime}
                       </td>
                       <td className="py-3 px-2.5">
-                        <span
-      className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${isEntry ? "bg-success text-on-success" : "bg-brand-terracotta text-on-brand-terracotta"}`}
-    >
-                          {isEntry ? "Entrada" : "Sa\xEDda"}
-                        </span>
+                        <StatusTag
+                          tone={isEntry ? "success" : "brand"}
+                          label={isEntry ? "Entrada" : "Sa\xEDda"}
+                        />
                       </td>
                       <td className="py-3 px-2.5">
                         <div className="flex flex-wrap items-baseline gap-x-2">
