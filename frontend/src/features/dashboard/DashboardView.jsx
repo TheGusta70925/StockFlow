@@ -29,13 +29,12 @@ function formatDateTime(iso) {
 }
 
 function formatDayLabel(dayStr, period) {
-  const [, month, day] = String(dayStr).split('-');
   if (period === '7d') {
     const dt = new Date(`${dayStr}T12:00:00`);
     const weekday = dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
     return weekday.charAt(0).toUpperCase() + weekday.slice(1);
   }
-  return `${day}/${month}`;
+  return dayStr;
 }
 
 export function DashboardView({
@@ -83,7 +82,26 @@ export function DashboardView({
   };
   const criticalAlerts = data?.criticalAlerts ?? [];
   const recentMovements = data?.recentMovements ?? [];
-  const chartSeries = useMemo(() => data?.chartSeries ?? [], [data]);
+  const chartSeries = useMemo(() => {
+    const rawSeries = data?.chartSeries ?? [];
+    if (period !== '30d' || rawSeries.length === 0) {
+      return rawSeries;
+    }
+
+    const weeksCount = 4;
+    const grouped = [];
+    for (let w = 0; w < weeksCount; w += 1) {
+      const start = Math.floor((w * rawSeries.length) / weeksCount);
+      const end = Math.floor(((w + 1) * rawSeries.length) / weeksCount);
+      const slice = rawSeries.slice(start, end);
+      grouped.push({
+        day: `Sem ${w + 1}`,
+        entradas: slice.reduce((acc, d) => acc + (d.entradas ?? 0), 0),
+        saidas: slice.reduce((acc, d) => acc + (d.saidas ?? 0), 0),
+      });
+    }
+    return grouped;
+  }, [data, period]);
 
   const chartStats = useMemo(() => {
     const maxVal = Math.max(
@@ -417,7 +435,7 @@ export function DashboardView({
                 <th className="py-2.5 px-2.5">Produto / SKU</th>
                 <th className="py-2.5 px-2.5">Depósito</th>
                 <th className="py-2.5 px-2.5 text-right">Qtd.</th>
-                <th className="py-2.5 px-2.5 text-right">Saldo (Antes → Depois)</th>
+                <th className="py-2.5 px-2.5 text-center">Saldo (Antes → Depois)</th>
                 <th className="py-2.5 px-2.5">Responsável</th>
               </tr>
             </thead>
@@ -470,7 +488,7 @@ export function DashboardView({
                         {meta.sign}
                         {mov.quantity}
                       </td>
-                      <td className="py-3 px-2.5 text-right text-[12px] text-on-surface-variant tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-2.5 text-center text-[12px] text-on-surface-variant tabular-nums whitespace-nowrap">
                         {mov.balanceBefore} → {mov.balanceAfter}
                       </td>
                       <td className="py-3 px-2.5 text-on-surface-variant whitespace-nowrap">
