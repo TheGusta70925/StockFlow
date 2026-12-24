@@ -19,12 +19,28 @@ import { warehousesRoutes } from './modules/warehouses/warehouses.routes.js';
 import { withdrawalsRoutes } from './modules/withdrawals/withdrawals.routes.js';
 
 export async function buildApp() {
+  const isProduction = env.NODE_ENV === 'production';
   const app = Fastify({
     logger: loggerOptions,
     bodyLimit: 1024 * 1024, // 1 MB
+    trustProxy: isProduction,
   });
 
-  await app.register(helmet);
+  if (isProduction) {
+    app.addHook('onRequest', async (request, reply) => {
+      if (request.url === '/api/v1/health') return;
+      const host = String(request.headers.host ?? '');
+      const hostname = host.split(':')[0];
+      if (hostname === 'localhost' || hostname === '127.0.0.1') return;
+      if (request.headers['x-forwarded-proto'] === 'http') {
+        return reply.redirect(`https://${host}${request.url}`, 301);
+      }
+    });
+  }
+
+  await app.register(helmet, {
+    hsts: isProduction ? { maxAge: 31536000, includeSubDomains: true } : false,
+  });
   await app.register(rateLimit, {
     max: env.NODE_ENV === 'production' ? 120 : 1000,
     timeWindow: '1 minute',

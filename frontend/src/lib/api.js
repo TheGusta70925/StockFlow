@@ -1,4 +1,25 @@
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api/v1';
+function resolveApiUrl() {
+  const raw =
+    import.meta.env.VITE_API_URL ??
+    (import.meta.env.PROD ? '/api/v1' : 'http://localhost:3333/api/v1');
+
+  if (import.meta.env.PROD && raw.startsWith('http://')) {
+    try {
+      const parsed = new URL(raw);
+      const isLocal = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+      if (!isLocal) {
+        parsed.protocol = 'https:';
+        return parsed.toString().replace(/\/$/, '');
+      }
+    } catch {
+      // Keep raw value if it cannot be parsed as an absolute URL
+    }
+  }
+
+  return raw;
+}
+
+export const API_URL = resolveApiUrl();
 
 let accessToken = null;
 let refreshPromise = null;
