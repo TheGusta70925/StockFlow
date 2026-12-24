@@ -128,11 +128,10 @@ export function DashboardView({
               key={opt.key}
               type="button"
               onClick={() => onChangePeriod(opt.key)}
-              className={`px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition-colors whitespace-nowrap ${
-                period === opt.key
-                  ? 'bg-primary text-on-primary shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface'
-              }`}
+              className={`px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition-colors whitespace-nowrap ${period === opt.key
+                ? 'bg-primary text-on-primary shadow-xs'
+                : 'text-on-surface-variant hover:text-on-surface'
+                }`}
             >
               {opt.label}
             </button>
@@ -247,7 +246,8 @@ export function DashboardView({
             </div>
           </div>
 
-          {loading ? (
+          <div className="flex flex-col">
+            {loading ? (
             <div className="h-48 flex items-center justify-center text-on-surface-variant gap-2">
               <Loader2 className="w-5 h-5 animate-spin text-brand-terracotta" />
               <span className="text-[13px]">Carregando gráfico...</span>
@@ -259,7 +259,7 @@ export function DashboardView({
                   <span key={`${t}-${i}`}>{t}</span>
                 ))}
               </div>
-              <div className="flex-1 flex items-end justify-between gap-1.5 overflow-x-auto pb-1">
+              <div className="flex-1 flex items-end justify-between gap-0 overflow-x-auto pb-1">
                 {chartSeries.map((datum, idx) => {
                   const inPct = Math.min(100, Math.round(((datum.entradas ?? 0) / chartStats.maxVal) * 100));
                   const outPct = Math.min(100, Math.round(((datum.saidas ?? 0) / chartStats.maxVal) * 100));
@@ -269,20 +269,20 @@ export function DashboardView({
                       key={datum.day}
                       onMouseEnter={() => setHoveredBarIndex(idx)}
                       onMouseLeave={() => setHoveredBarIndex(null)}
-                      className="relative flex flex-col items-center gap-2 flex-1 min-w-[24px]"
+                      className="relative flex flex-col items-center gap-2 flex-1 min-w-[28px]"
                     >
                       {isHovered && (
                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-10 px-2 py-1 rounded-md bg-on-surface text-surface text-[11px] whitespace-nowrap shadow-md tabular-nums">
                           +{datum.entradas} / -{datum.saidas}
                         </div>
                       )}
-                      <div className="flex items-end gap-1 h-40 w-full justify-center">
+                      <div className="flex items-end gap-1 h-40 w-full justify-center px-0.5 border-b border-outline-variant">
                         <div
-                          className={`w-3 sm:w-4 bg-brand-terracotta bg-gradient-to-br from-black/35 via-transparent to-transparent rounded-t-sm transition-[height,opacity] duration-200 ${hoveredBarIndex !== null && !isHovered ? 'opacity-65' : 'opacity-100'}`}
+                          className={`w-3 sm:w-4 bg-brand-terracotta bg-gradient-to-br from-white/25 via-transparent to-transparent rounded-t-sm transition-[height,opacity] duration-200 ${hoveredBarIndex !== null && !isHovered ? 'opacity-65' : 'opacity-100'}`}
                           style={{ height: `${inPct}%` }}
                         />
                         <div
-                          className={`w-3 sm:w-4 bg-chart-outbound bg-gradient-to-tl from-white/25 via-transparent to-transparent rounded-t-sm transition-[height,opacity] duration-200 ${hoveredBarIndex !== null && !isHovered ? 'opacity-65' : 'opacity-100'}`}
+                          className={`w-3 sm:w-4 bg-chart-outbound bg-gradient-to-tl from-black/35 via-transparent to-transparent rounded-t-sm transition-[height,opacity] duration-200 ${hoveredBarIndex !== null && !isHovered ? 'opacity-65' : 'opacity-100'}`}
                           style={{ height: `${outPct}%` }}
                         />
                       </div>
@@ -296,7 +296,7 @@ export function DashboardView({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-6 pt-3 border-t border-outline-variant text-[12px]">
+          <div className="flex flex-wrap items-center justify-center gap-6 pt-3 border-t border-outline-variant text-[12px]">
             <div>
               <span className="text-on-surface-variant">Total Entradas: </span>
               <span className="font-semibold text-success tabular-nums">
@@ -309,6 +309,7 @@ export function DashboardView({
                 -{formatNumber(chartStats.totalSaidas)}
               </span>
             </div>
+          </div>
           </div>
         </article>
 
@@ -463,9 +464,8 @@ export function DashboardView({
                         {mov.warehouseName}
                       </td>
                       <td
-                        className={`py-3 px-2.5 text-right font-semibold tabular-nums whitespace-nowrap ${
-                          meta.sign === '+' ? 'text-success' : 'text-brand-terracotta'
-                        }`}
+                        className={`py-3 px-2.5 text-right font-semibold tabular-nums whitespace-nowrap ${meta.sign === '+' ? 'text-success' : 'text-brand-terracotta'
+                          }`}
                       >
                         {meta.sign}
                         {mov.quantity}

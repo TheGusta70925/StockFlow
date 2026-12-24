@@ -10,6 +10,7 @@ import {
   LogOut,
   Moon,
   Plus,
+  RefreshCw,
   Settings,
   Sun,
   Users,
@@ -350,7 +351,7 @@ export default function AppShell() {
                   setIsWarehouseOpen((o) => !o);
                   setIsProfileOpen(false);
                 }}
-                className="inline-flex items-center gap-2 h-10 px-3.5 rounded-lg bg-surface-lowest border border-outline-variant text-on-surface hover:bg-surface-low text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 h-10 px-3.5 rounded-lg bg-surface border border-outline-variant text-on-surface hover:bg-surface-low text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
               >
                 <Warehouse className="w-4 h-4 text-on-surface-variant shrink-0" />
                 <span>{selectedWarehouseName}</span>
@@ -412,7 +413,7 @@ export default function AppShell() {
             )}
           </div>
 
-          {/* Right Controls: Theme, Settings & Profile */}
+          {/* Right Controls: Theme, Refresh, Settings & Profile */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -429,6 +430,19 @@ export default function AppShell() {
               ) : (
                 <Moon className="w-5 h-5" />
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                bumpRefresh();
+                void loadWarehouses();
+              }}
+              aria-label="Recarregar dados"
+              title="Recarregar dados"
+              className="inline-flex items-center justify-center p-1.5 rounded-lg bg-transparent text-on-surface-variant hover:text-on-surface transition-colors shrink-0"
+            >
+              <RefreshCw className="w-5 h-5" />
             </button>
 
             <button
