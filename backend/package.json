@@ -12,8 +12,8 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:concurrency": "vitest run tests/concurrency",
-    "migrate:up": "node-pg-migrate up -m migrations",
-    "migrate:down": "node-pg-migrate down -m migrations",
+    "migrate:up": "node-pg-migrate up -m migrations --envPath ../.env",
+    "migrate:down": "node-pg-migrate down -m migrations --envPath ../.env",
     "seed": "node src/db/seed.js"
   },
   "dependencies": {

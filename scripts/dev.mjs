@@ -8,14 +8,13 @@ const skipDb = process.argv.includes('--no-db');
 const isWindows = process.platform === 'win32';
 const npmCmd = isWindows ? 'npm.cmd' : 'npm';
 
-function ensureEnvFile(dirName) {
-  const dir = path.join(rootDir, dirName);
-  const envPath = path.join(dir, '.env');
-  const examplePath = path.join(dir, '.env.example');
+function ensureEnvFile() {
+  const envPath = path.join(rootDir, '.env');
+  const examplePath = path.join(rootDir, '.env.example');
 
   if (!fs.existsSync(envPath) && fs.existsSync(examplePath)) {
     fs.copyFileSync(examplePath, envPath);
-    console.log(`[setup] Criado ${dirName}/.env a partir de .env.example`);
+    console.log('[setup] Criado .env na raiz a partir de .env.example');
   }
 }
 
@@ -51,8 +50,7 @@ function killProcessTree(child) {
   }
 }
 
-ensureEnvFile('backend');
-ensureEnvFile('frontend');
+ensureEnvFile();
 
 if (!skipDb) {
   startDatabase();

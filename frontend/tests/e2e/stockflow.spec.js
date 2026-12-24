@@ -16,7 +16,7 @@ function loadBackendAdminCredentials() {
     return defaults;
   }
 
-  const envPath = path.resolve(__dirname, '../../../backend/.env');
+  const envPath = path.resolve(__dirname, '../../../.env');
   if (!fs.existsSync(envPath)) {
     return defaults;
   }
