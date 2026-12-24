@@ -338,7 +338,10 @@ export async function withdrawalsRoutes(app) {
           }
 
           const itemsRes = await client.query(
-            `SELECT product_id, requested_qty FROM withdrawal_request_items WHERE withdrawal_request_id = $1`,
+            `SELECT product_id, requested_qty
+             FROM withdrawal_request_items
+             WHERE withdrawal_request_id = $1
+             ORDER BY product_id ASC`,
             [id],
           );
           const items = itemsRes.rows.map((r) => ({
@@ -346,13 +349,72 @@ export async function withdrawalsRoutes(app) {
             requestedQty: r.requested_qty,
           }));
 
-          await reserveItemsOrThrow(client, wr.warehouse_id, items);
+          const balances = await lockInventoryBalances(
+            client,
+            items.map((i) => ({ productId: i.productId, warehouseId: wr.warehouse_id })),
+          );
+          const balMap = new Map(balances.map((b) => [b.product_id, b]));
+
+          const insufficient = [];
+          for (const item of items) {
+            const bal = balMap.get(item.productId);
+            const availableQty = bal ? bal.on_hand_qty - bal.reserved_qty : 0;
+            if (!bal || availableQty < item.requestedQty) {
+              insufficient.push({
+                productId: item.productId,
+                requestedQty: item.requestedQty,
+                availableQty,
+              });
+            }
+          }
+
+          if (insufficient.length > 0) {
+            throw new AppError({
+              statusCode: 409,
+              code: 'INSUFFICIENT_STOCK',
+              message: 'Saldo disponível insuficiente para um ou mais itens do pedido.',
+              details: { items: insufficient },
+            });
+          }
+
+          for (const item of items) {
+            const bal = balMap.get(item.productId);
+            const balanceBefore = bal.on_hand_qty;
+            const balanceAfter = balanceBefore - item.requestedQty;
+
+            await client.query(
+              `UPDATE inventory_balances
+               SET on_hand_qty = on_hand_qty - $1,
+                   version = version + 1,
+                   updated_at = NOW()
+               WHERE id = $2`,
+              [item.requestedQty, bal.id],
+            );
+
+            await client.query(
+              `INSERT INTO stock_movements (
+                 product_id, warehouse_id, type, quantity, balance_before, balance_after,
+                 reference_type, reference_id, reason, performed_by
+               ) VALUES ($1, $2, 'OUT', $3, $4, $5, 'WITHDRAWAL_REQUEST', $6, $7, $8)`,
+              [
+                item.productId,
+                wr.warehouse_id,
+                item.requestedQty,
+                balanceBefore,
+                balanceAfter,
+                wr.id,
+                wr.reason,
+                request.user.id,
+              ],
+            );
+          }
 
           const updRes = await client.query(
             `UPDATE withdrawal_requests
-             SET status = 'RESERVED',
+             SET status = 'COMPLETED',
                  approved_by = $1,
-                 expires_at = NOW() + INTERVAL '24 hours',
+                 completed_by = $1,
+                 completed_at = NOW(),
                  updated_at = NOW()
              WHERE id = $2
              RETURNING *`,
@@ -365,7 +427,7 @@ export async function withdrawalsRoutes(app) {
             entityType: 'WITHDRAWAL_REQUEST',
             entityId: id,
             beforeData: { status: wr.status },
-            afterData: { status: 'RESERVED' },
+            afterData: { status: 'COMPLETED' },
             ipAddress: request.ip ?? null,
             userAgent: request.headers['user-agent'] ?? null,
           });

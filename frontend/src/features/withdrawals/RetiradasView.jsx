@@ -255,7 +255,7 @@ export function RetiradasView({
                                   void runAction(
                                     item.id,
                                     `/withdrawals/${item.id}/approve`,
-                                    `Solicitação ${item.code} aprovada e reservada.`,
+                                    `Solicitação ${item.code} aprovada e concluída.`,
                                   )
                                 }
                                 className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md border border-outline-variant bg-surface-lowest hover:bg-nav-active-bg hover:text-on-nav-active-bg text-[12px] font-medium text-on-surface whitespace-nowrap"
