@@ -2,10 +2,20 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify from 'fastify';
+import { ZodError } from 'zod';
 import { env } from './config/env.js';
 import { loggerOptions } from './config/logger.js';
 import { AppError, mapPgError } from './db/errors.js';
 import { checkDatabaseHealth } from './db/pool.js';
+import { auditRoutes } from './modules/audit/audit.routes.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { categoriesRoutes } from './modules/categories/categories.routes.js';
+import { inventoryRoutes } from './modules/inventory/inventory.routes.js';
+import { movementsRoutes } from './modules/movements/movements.routes.js';
+import { productsRoutes } from './modules/products/products.routes.js';
+import { usersRoutes } from './modules/users/users.routes.js';
+import { warehousesRoutes } from './modules/warehouses/warehouses.routes.js';
+import { withdrawalsRoutes } from './modules/withdrawals/withdrawals.routes.js';
 
 export async function buildApp() {
   const app = Fastify({
@@ -21,6 +31,18 @@ export async function buildApp() {
   await app.register(cookie);
 
   app.setErrorHandler((err, request, reply) => {
+    if (err instanceof ZodError) {
+      return reply.status(400).send({
+        code: 'VALIDATION_ERROR',
+        message: 'Dados de entrada inválidos.',
+        details: err.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        })),
+        requestId: request.id,
+      });
+    }
+
     if (err instanceof AppError) {
       return reply.status(err.statusCode).send({
         code: err.code,
@@ -58,7 +80,7 @@ export async function buildApp() {
     });
   });
 
-  app.get('/api/v1/health', async (_request, reply) => {
+  app.get('/api/v1/health', async (request, reply) => {
     try {
       await checkDatabaseHealth();
       return { status: 'ok', service: 'stockflow-api', db: 'connected' };
@@ -68,10 +90,20 @@ export async function buildApp() {
         code: mapped ? mapped.code : 'SERVICE_UNAVAILABLE',
         message: 'Banco de dados indisponível.',
         details: null,
-        requestId: _request.id,
+        requestId: request.id,
       });
     }
   });
+
+  await app.register(authRoutes, { prefix: '/api/v1/auth' });
+  await app.register(usersRoutes, { prefix: '/api/v1/users' });
+  await app.register(warehousesRoutes, { prefix: '/api/v1/warehouses' });
+  await app.register(categoriesRoutes, { prefix: '/api/v1/categories' });
+  await app.register(productsRoutes, { prefix: '/api/v1/products' });
+  await app.register(inventoryRoutes, { prefix: '/api/v1' });
+  await app.register(movementsRoutes, { prefix: '/api/v1' });
+  await app.register(withdrawalsRoutes, { prefix: '/api/v1/withdrawals' });
+  await app.register(auditRoutes, { prefix: '/api/v1/audit-logs' });
 
   return app;
 }
