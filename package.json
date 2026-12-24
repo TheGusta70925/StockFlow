@@ -7,6 +7,8 @@
     "dev:app": "node scripts/dev.mjs --no-db",
     "db:up": "docker compose -f backend/docker-compose.yml up -d --wait",
     "db:down": "docker compose -f backend/docker-compose.yml down",
+    "docker:up": "docker compose --env-file .env.docker up -d --build",
+    "docker:down": "docker compose --env-file .env.docker down",
     "install:all": "npm --prefix backend install && npm --prefix frontend install"
   }
 }

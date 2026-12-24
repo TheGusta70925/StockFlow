@@ -12,8 +12,10 @@ build/
 # Environment variables
 .env
 .env.local
+.env.docker
 .env.*.local
 !.env.example
+!.env.docker.example
 
 # Testing and coverage
 coverage/
