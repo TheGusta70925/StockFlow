@@ -1,6 +1,7 @@
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
 import { ZodError } from 'zod';
 import { env } from './config/env.js';
@@ -24,6 +25,17 @@ export async function buildApp() {
   });
 
   await app.register(helmet);
+  await app.register(rateLimit, {
+    max: env.NODE_ENV === 'production' ? 120 : 1000,
+    timeWindow: '1 minute',
+    errorResponseBuilder: (request, context) => ({
+      statusCode: context.statusCode ?? 429,
+      code: 'RATE_LIMIT_EXCEEDED',
+      message: 'Muitas requisições. Tente novamente em instantes.',
+      details: null,
+      requestId: request.id,
+    }),
+  });
   await app.register(cors, {
     origin: env.WEB_ORIGIN,
     credentials: true,
