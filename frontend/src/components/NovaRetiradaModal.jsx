@@ -1,241 +1,287 @@
-import { useEffect, useState } from "react";
-import { X } from "lucide-react";
-function NovaRetiradaModal({
+import { useEffect, useState } from 'react';
+import { Loader2, Plus, Trash2, X } from 'lucide-react';
+import { ApiError, apiFetch, createIdempotencyKey } from '../lib/api';
+
+export function NovaRetiradaModal({
   isOpen,
-  products,
+  warehouses = [],
+  defaultWarehouseId,
   defaultProductId,
-  defaultWarehouse,
-  defaultRequester,
   onClose,
-  onSubmit
+  onSuccess,
 }) {
-  const selectableProducts = products.filter((p) => p.quantity > 0);
-  const initialId = defaultProductId && products.some((p) => p.id === defaultProductId) ? defaultProductId : selectableProducts[0]?.id ?? products[0]?.id ?? "";
-  const [productId, setProductId] = useState(initialId);
-  const [quantity, setQuantity] = useState(2);
-  const [requester, setRequester] = useState(defaultRequester);
-  const [department, setDepartment] = useState("Opera\xE7\xF5es");
-  const [note, setNote] = useState("");
-  const [executeImmediately, setExecuteImmediately] = useState(true);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (isOpen) {
-      const targetId = defaultProductId && products.some((p) => p.id === defaultProductId) ? defaultProductId : products.find((p) => p.warehouse === defaultWarehouse && p.quantity > 0)?.id ?? products.find((p) => p.quantity > 0)?.id ?? products[0]?.id ?? "";
-      setProductId(targetId);
-      setQuantity(1);
-      setRequester(defaultRequester);
-      setDepartment("Opera\xE7\xF5es");
-      setNote("");
-      setExecuteImmediately(true);
-      setError("");
-    }
-  }, [isOpen, defaultProductId, defaultWarehouse, defaultRequester, products]);
+  const [warehouseId, setWarehouseId] = useState('');
+  const [reason, setReason] = useState('');
+  const [balances, setBalances] = useState([]);
+  const [items, setItems] = useState([]);
+  const [idempotencyKey, setIdempotencyKey] = useState('');
+  const [loadingBalances, setLoadingBalances] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
   useEffect(() => {
     if (!isOpen) return;
-    const handleKey = (e) => {
-      if (e.key === "Escape") onClose();
+    const initialWh = defaultWarehouseId || warehouses[0]?.id || '';
+    setWarehouseId(initialWh);
+    setReason('');
+    setError('');
+    setIdempotencyKey(createIdempotencyKey());
+    setItems([{ productId: defaultProductId || '', requestedQty: 1 }]);
+  }, [isOpen, defaultWarehouseId, defaultProductId, warehouses]);
+
+  useEffect(() => {
+    if (!isOpen || !warehouseId) {
+      setBalances([]);
+      return;
+    }
+    let active = true;
+    setLoadingBalances(true);
+    apiFetch(`/inventory/balances?warehouseId=${warehouseId}`)
+      .then((res) => {
+        if (!active) return;
+        const list = (res.items ?? []).filter((b) => b.productStatus === 'ACTIVE');
+        setBalances(list);
+        if (!defaultProductId && list.length > 0) {
+          setItems((prev) =>
+            prev.length === 1 && !prev[0].productId
+              ? [{ productId: list[0].productId, requestedQty: 1 }]
+              : prev,
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setBalances([]);
+      })
+      .finally(() => {
+        if (active) setLoadingBalances(false);
+      });
+    return () => {
+      active = false;
     };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, warehouseId, defaultProductId]);
+
   if (!isOpen) return null;
-  const selectedProduct = products.find((p) => p.id === productId);
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!selectedProduct) {
-      setError("Selecione um produto v\xE1lido.");
-      return;
-    }
-    if (!Number.isFinite(quantity) || quantity < 1) {
-      setError("Informe uma quantidade m\xEDnima de 1 unidade.");
-      return;
-    }
-    if (executeImmediately && quantity > selectedProduct.quantity) {
-      setError(
-        `Saldo insuficiente. Dispon\xEDvel: ${selectedProduct.quantity} unidade${selectedProduct.quantity === 1 ? "" : "s"}.`
-      );
-      return;
-    }
-    if (!requester.trim()) {
-      setError("Informe o nome do respons\xE1vel pela retirada.");
-      return;
-    }
-    onSubmit({
-      productId: selectedProduct.id,
-      quantity,
-      requester: requester.trim(),
-      department: department.trim() || "Opera\xE7\xF5es",
-      note: note.trim(),
-      executeImmediately
-    });
-    onClose();
+
+  const updateItem = (idx, patch) => {
+    setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
+    setIdempotencyKey(createIdempotencyKey());
   };
-  return <div
-    className="fixed inset-0 z-50 bg-scrim flex items-center justify-center p-4"
-    onClick={(e) => {
-      if (e.target === e.currentTarget) onClose();
-    }}
-  >
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!warehouseId) {
+      setError('Selecione um depósito.');
+      return;
+    }
+    if (reason.trim().length < 5) {
+      setError('Informe um motivo com pelo menos 5 caracteres.');
+      return;
+    }
+    const validItems = items.filter((i) => i.productId && Number(i.requestedQty) > 0);
+    if (validItems.length === 0) {
+      setError('Adicione pelo menos um produto com quantidade válida.');
+      return;
+    }
+    if (new Set(validItems.map((i) => i.productId)).size !== validItems.length) {
+      setError('Não é permitido repetir o mesmo produto no pedido.');
+      return;
+    }
+
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await apiFetch('/withdrawals', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: {
+          warehouseId,
+          reason: reason.trim(),
+          items: validItems.map((i) => ({
+            productId: i.productId,
+            requestedQty: Math.floor(Number(i.requestedQty)),
+          })),
+        },
+      });
+      const wr = res.withdrawal;
+      const msg =
+        wr.status === 'PENDING_APPROVAL'
+          ? `Solicitação ${wr.code} enviada para aprovação.`
+          : `Retirada ${wr.code} criada e estoque reservado.`;
+      onSuccess?.(msg);
+      onClose();
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'INSUFFICIENT_STOCK' && err.details?.items) {
+        const detailText = err.details.items
+          .map((i) => `${i.sku ?? i.productId}: pedido ${i.requestedQty}, disponível ${i.availableQty}`)
+          .join(' · ');
+        setError(`Saldo insuficiente (${detailText}).`);
+        setIdempotencyKey(createIdempotencyKey());
+      } else {
+        setError(err instanceof ApiError ? err.message : 'Erro ao criar pedido de retirada.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
+      onClick={onClose}
+    >
       <div
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="nova-retirada-title"
-    className="w-full max-w-md rounded-xl bg-surface-lowest border border-outline-variant p-6 shadow-xl flex flex-col gap-5"
-  >
-        <div className="flex items-center justify-between gap-3">
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg rounded-xl bg-surface-lowest border border-outline-variant p-6 sf-card-shadow flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
+      >
+        <div className="flex items-start justify-between gap-2">
           <div>
-            <h2
-    id="nova-retirada-title"
-    className="font-headline text-[22px] leading-7 text-on-surface"
-  >
-              Nova Retirada
-            </h2>
-            <p className="text-[13px] text-on-surface-variant">
-              Registre uma solicitação ou dê baixa imediata no estoque
+            <h2 className="text-[18px] font-semibold text-on-surface">Nova Retirada</h2>
+            <p className="text-[12px] text-on-surface-variant">
+              Pedidos de Operadores aguardam aprovação; Gestores e Admins reservam imediatamente.
             </p>
           </div>
           <button
-    type="button"
-    onClick={onClose}
-    aria-label="Fechar janela"
-    className="w-9 h-9 rounded-lg border border-outline-variant bg-surface-lowest text-on-surface hover:bg-surface-low flex items-center justify-center transition-colors shrink-0"
-  >
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar"
+            className="text-on-surface-variant hover:text-on-surface"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="retirada-produto" className="text-[12px] font-semibold text-on-surface">
-              Produto / SKU
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="wr-wh" className="text-[12px] font-semibold text-on-surface">
+              Depósito
             </label>
             <select
-    id="retirada-produto"
-    value={productId}
-    onChange={(e) => {
-      setProductId(e.target.value);
-      setError("");
-    }}
-    className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  >
-              {products.map((p) => <option key={p.id} value={p.id}>
-                  {p.name} (SKU: {p.sku}) — Saldo: {p.quantity}
-                </option>)}
+              id="wr-wh"
+              required
+              value={warehouseId}
+              onChange={(e) => {
+                setWarehouseId(e.target.value);
+                setItems([{ productId: '', requestedQty: 1 }]);
+              }}
+              className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
+            >
+              {warehouses.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name} ({w.code})
+                </option>
+              ))}
             </select>
-            {selectedProduct && <p className="text-[12px] text-on-surface-variant tabular-nums">
-                {selectedProduct.warehouse} · Disponível: {selectedProduct.quantity} · Mínimo:{" "}
-                {selectedProduct.minStock}
-              </p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="retirada-qtd" className="text-[12px] font-semibold text-on-surface">
-                Quantidade
-              </label>
-              <input
-    id="retirada-qtd"
-    type="number"
-    min={1}
-    value={quantity}
-    onChange={(e) => {
-      setQuantity(Number(e.target.value));
-      setError("");
-    }}
-    className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface tabular-nums focus:border-brand-terracotta focus:outline-none"
-  />
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-semibold text-on-surface">Itens</span>
+              <button
+                type="button"
+                onClick={() => setItems((prev) => [...prev, { productId: '', requestedQty: 1 }])}
+                className="inline-flex items-center gap-1 text-[12px] font-semibold text-brand-terracotta hover:underline"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Adicionar item
+              </button>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="retirada-setor" className="text-[12px] font-semibold text-on-surface">
-                Setor
-              </label>
-              <input
-    id="retirada-setor"
-    type="text"
-    value={department}
-    onChange={(e) => setDepartment(e.target.value)}
-    placeholder="Ex: Operações"
-    className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  />
-            </div>
+            {loadingBalances ? (
+              <p className="text-[12px] text-on-surface-variant">Carregando produtos do depósito...</p>
+            ) : balances.length === 0 ? (
+              <p className="text-[12px] text-on-surface-variant">
+                Nenhum produto cadastrado neste depósito ainda.
+              </p>
+            ) : (
+              items.map((item, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <select
+                    required
+                    value={item.productId}
+                    onChange={(e) => updateItem(idx, { productId: e.target.value })}
+                    className="flex-1 h-10 px-2.5 rounded-lg border border-outline-variant bg-surface text-[13px] text-on-surface focus:border-brand-terracotta focus:outline-none"
+                  >
+                    <option value="">Selecione um produto...</option>
+                    {balances.map((b) => (
+                      <option key={b.productId} value={b.productId}>
+                        {b.productName} ({b.sku}) — disp.: {b.availableQty}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    min={1}
+                    step={1}
+                    required
+                    value={item.requestedQty}
+                    onChange={(e) => updateItem(idx, { requestedQty: e.target.value })}
+                    className="w-20 h-10 px-2.5 rounded-lg border border-outline-variant bg-surface text-[13px] text-on-surface tabular-nums focus:border-brand-terracotta focus:outline-none"
+                  />
+                  {items.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
+                      aria-label="Remover item"
+                      className="w-9 h-10 rounded-lg text-on-surface-variant hover:text-error flex items-center justify-center"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="retirada-resp" className="text-[12px] font-semibold text-on-surface">
-              Responsável
+          <div className="flex flex-col gap-1">
+            <label htmlFor="wr-reason" className="text-[12px] font-semibold text-on-surface">
+              Motivo (mín. 5 caracteres)
             </label>
             <input
-    id="retirada-resp"
-    type="text"
-    value={requester}
-    onChange={(e) => {
-      setRequester(e.target.value);
-      setError("");
-    }}
-    placeholder="Nome do solicitante"
-    className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  />
+              id="wr-reason"
+              type="text"
+              required
+              minLength={5}
+              maxLength={300}
+              value={reason}
+              onChange={(e) => {
+                setReason(e.target.value);
+                setIdempotencyKey(createIdempotencyKey());
+              }}
+              placeholder="Ex.: Separação para manutenção interna"
+              className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
+            />
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="retirada-obs" className="text-[12px] font-semibold text-on-surface">
-              Observação (opcional)
-            </label>
-            <input
-    id="retirada-obs"
-    type="text"
-    value={note}
-    onChange={(e) => setNote(e.target.value)}
-    placeholder="Motivo ou referência interna"
-    className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  />
-          </div>
-
-          <label className="flex items-start gap-2.5 p-3 rounded-lg bg-surface-low border border-outline-variant cursor-pointer">
-            <input
-    type="checkbox"
-    checked={executeImmediately}
-    onChange={(e) => {
-      setExecuteImmediately(e.target.checked);
-      setError("");
-    }}
-    className="mt-0.5 accent-[#C24E12] w-4 h-4 rounded"
-  />
-            <span className="flex flex-col text-[13px] leading-snug">
-              <span className="font-semibold text-on-surface">Dar baixa imediata no estoque</span>
-              <span className="text-[12px] text-on-surface-variant">
-                Desmarque para criar uma solicitação pendente de aprovação.
-              </span>
-            </span>
-          </label>
-
-          {error && <p
-    role="alert"
-    className="text-[13px] font-medium text-error bg-error-container/50 border border-error/30 rounded-lg px-3 py-2"
-  >
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-error-container text-on-error-container px-3 py-2 text-[12px] font-medium"
+            >
               {error}
-            </p>}
+            </p>
+          )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-1">
+          <div className="flex justify-end gap-2 pt-1">
             <button
-    type="button"
-    onClick={onClose}
-    className="h-10 px-4 rounded-lg border border-outline-variant text-[14px] font-semibold text-on-surface hover:bg-surface-low transition-colors whitespace-nowrap shrink-0"
-  >
+              type="button"
+              onClick={onClose}
+              className="h-10 px-4 rounded-lg border border-outline-variant text-[13px] font-semibold text-on-surface"
+            >
               Cancelar
             </button>
             <button
-    type="submit"
-    className="h-10 px-5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-[14px] font-semibold transition-colors whitespace-nowrap shrink-0"
-  >
-              {executeImmediately ? "Registrar Retirada" : "Criar Solicita\xE7\xE3o"}
+              type="submit"
+              disabled={submitting || balances.length === 0}
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-70 text-on-primary text-[13px] font-semibold"
+            >
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              Confirmar Solicitação
             </button>
           </div>
         </form>
       </div>
-    </div>;
+    </div>
+  );
 }
-export {
-  NovaRetiradaModal
-};

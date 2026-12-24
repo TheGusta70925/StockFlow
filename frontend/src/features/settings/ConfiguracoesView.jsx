@@ -1,13 +1,41 @@
-import { useState } from "react";
-import { Moon, RotateCcw, Save, Sun } from "lucide-react";
-import { WAREHOUSE_OPTIONS } from "../../data/seedData";
+import { useRef, useState } from "react";
+import { Camera, Moon, RotateCcw, Save, Sun, Trash2 } from "lucide-react";
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 function ConfiguracoesView({
   settings,
+  warehouseOptions = [],
+  isAdmin = false,
   onUpdateSettings,
   onResetAllData
 }) {
   const [draft, setDraft] = useState(settings);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
+  const fileInputRef = useRef(null);
+  const initials = (draft.userName || "SF").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "SF";
+  const handleAvatarChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setAvatarError("Selecione um arquivo de imagem válido.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError("A imagem deve ter no máximo 2 MB.");
+      e.target.value = "";
+      return;
+    }
+    setAvatarError("");
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setDraft((prev) => ({ ...prev, avatarUrl: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
   const handleSave = (e) => {
     e.preventDefault();
     onUpdateSettings(draft);
@@ -78,7 +106,7 @@ function ConfiguracoesView({
     onChange={(e) => setDraft({ ...draft, defaultWarehouse: e.target.value })}
     className="h-11 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
   >
-                {WAREHOUSE_OPTIONS.map((wh) => <option key={wh} value={wh}>
+                {warehouseOptions.map((wh) => <option key={wh} value={wh}>
                     {wh}
                   </option>)}
               </select>
@@ -99,7 +127,7 @@ function ConfiguracoesView({
     role="switch"
     aria-checked={draft.lowStockAlerts}
     onClick={() => setDraft({ ...draft, lowStockAlerts: !draft.lowStockAlerts })}
-    className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${draft.lowStockAlerts ? "bg-brand-terracotta" : "bg-surface-high border border-outline-variant"}`}
+    className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${draft.lowStockAlerts ? "bg-brand-terracotta bg-gradient-to-br from-white/25 via-transparent to-transparent" : "bg-surface-high border border-outline-variant"}`}
   >
               <span
     className={`block w-5 h-5 rounded-full bg-surface-lowest shadow-xs transition-transform ${draft.lowStockAlerts ? "translate-x-6" : "translate-x-1"}`}
@@ -119,57 +147,66 @@ function ConfiguracoesView({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div className="flex items-center gap-4 shrink-0">
+              {draft.avatarUrl ? <img
+                src={draft.avatarUrl}
+                alt={draft.userName || "Foto de perfil"}
+                className="w-16 h-16 rounded-full object-cover border border-outline-variant shrink-0"
+              /> : <div className="w-16 h-16 rounded-full bg-brand-terracotta bg-gradient-to-br from-white/25 via-transparent to-transparent text-on-brand-terracotta text-[18px] font-semibold flex items-center justify-center shrink-0">
+                {initials}
+              </div>}
+
+              <div className="flex flex-col gap-1.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-outline-variant bg-surface-lowest hover:bg-surface-low text-[12px] font-semibold text-on-surface transition-colors"
+                  >
+                    <Camera className="w-3.5 h-3.5 text-on-surface-variant" />
+                    <span>Escolher foto</span>
+                  </button>
+                  {draft.avatarUrl && <button
+                    type="button"
+                    onClick={() => {
+                      setDraft((prev) => ({ ...prev, avatarUrl: "" }));
+                      setAvatarError("");
+                    }}
+                    aria-label="Remover foto"
+                    title="Remover foto"
+                    className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-outline-variant bg-surface-lowest hover:bg-error-container/40 text-error transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>}
+                </div>
+                <span className="text-[11px] text-on-surface-variant">
+                  PNG, JPG ou WebP até 2 MB.
+                </span>
+                {avatarError && <span role="alert" className="text-[11px] font-medium text-error">
+                  {avatarError}
+                </span>}
+              </div>
+            </div>
+
+            <div className="flex-1 flex flex-col gap-1.5">
               <label htmlFor="cfg-name" className="text-[12px] font-semibold text-on-surface">
                 Nome completo
               </label>
               <input
-    id="cfg-name"
-    type="text"
-    value={draft.userName}
-    onChange={(e) => setDraft({ ...draft, userName: e.target.value })}
-    className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="cfg-role" className="text-[12px] font-semibold text-on-surface">
-                Cargo
-              </label>
-              <input
-    id="cfg-role"
-    type="text"
-    value={draft.userRole}
-    onChange={(e) => setDraft({ ...draft, userRole: e.target.value })}
-    className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="cfg-email" className="text-[12px] font-semibold text-on-surface">
-                E-mail corporativo
-              </label>
-              <input
-    id="cfg-email"
-    type="email"
-    value={draft.userEmail}
-    onChange={(e) => setDraft({ ...draft, userEmail: e.target.value })}
-    className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="cfg-company" className="text-[12px] font-semibold text-on-surface">
-                Empresa
-              </label>
-              <input
-    id="cfg-company"
-    type="text"
-    value={draft.companyName}
-    onChange={(e) => setDraft({ ...draft, companyName: e.target.value })}
-    className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
-  />
+                id="cfg-name"
+                type="text"
+                value={draft.userName}
+                onChange={(e) => setDraft({ ...draft, userName: e.target.value })}
+                className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
+              />
             </div>
           </div>
 
@@ -186,9 +223,9 @@ function ConfiguracoesView({
       </form>
 
       {
-    /* Reset Demo Data */
+    /* Reset Demo Data (ADMIN only) */
   }
-      <section className="rounded-xl bg-alert-surface border border-outline-variant p-6 flex flex-wrap items-center justify-between gap-4">
+      {isAdmin && <section className="rounded-xl bg-alert-surface border border-outline-variant p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <h2 className="text-[16px] font-semibold text-on-alert-surface">
             Restaurar dados iniciais
@@ -224,7 +261,7 @@ function ConfiguracoesView({
               Confirmar restauração
             </button>
           </div>}
-      </section>
+      </section>}
     </div>;
 }
 export {
