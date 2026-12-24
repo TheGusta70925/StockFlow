@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Plus, Trash2, X } from 'lucide-react';
 import { ApiError, apiFetch, createIdempotencyKey } from '../lib/api';
+import { NumberInput } from './NumberInput';
 
 export function NovaRetiradaModal({
   isOpen,
@@ -210,14 +211,14 @@ export function NovaRetiradaModal({
                       </option>
                     ))}
                   </select>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={1}
                     step={1}
                     required
                     value={item.requestedQty}
                     onChange={(e) => updateItem(idx, { requestedQty: e.target.value })}
-                    className="w-20 h-10 px-2.5 rounded-lg border border-outline-variant bg-surface text-[13px] text-on-surface tabular-nums focus:border-brand-terracotta focus:outline-none"
+                    wrapperClassName="w-20 shrink-0"
+                    className="w-full h-10 px-2.5 rounded-lg border border-outline-variant bg-surface text-[13px] text-on-surface tabular-nums focus:border-brand-terracotta focus:outline-none"
                   />
                   {items.length > 1 && (
                     <button

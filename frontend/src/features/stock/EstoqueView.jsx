@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { StatusTag } from '../../components/StatusTag';
+import { NumberInput } from '../../components/NumberInput';
 import { ApiError, apiFetch, createIdempotencyKey } from '../../lib/api';
 
 const UNIT_OPTIONS = ['UN', 'CX', 'PCT', 'KG', 'L'];
@@ -513,28 +514,28 @@ export function EstoqueView({
                   <label htmlFor="np-qty" className="text-[12px] font-semibold text-on-surface">
                     Saldo inicial
                   </label>
-                  <input
+                  <NumberInput
                     id="np-qty"
-                    type="number"
                     min={0}
                     step={1}
                     value={form.initialQty}
                     onChange={(e) => setForm({ ...form, initialQty: e.target.value })}
-                    className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
+                    wrapperClassName="w-full"
+                    className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="np-min" className="text-[12px] font-semibold text-on-surface">
                     Estoque mínimo
                   </label>
-                  <input
+                  <NumberInput
                     id="np-min"
-                    type="number"
                     min={0}
                     step={1}
                     value={form.minStock}
                     onChange={(e) => setForm({ ...form, minStock: e.target.value })}
-                    className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
+                    wrapperClassName="w-full"
+                    className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
                   />
                 </div>
               </div>

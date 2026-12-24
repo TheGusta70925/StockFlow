@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --sf-brand-terracotta: #C24E12;
   --sf-on-brand-terracotta: #FFFFFF;
   --sf-primary: #B85626;
@@ -39,6 +40,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --sf-brand-terracotta: #D86830;
   --sf-on-brand-terracotta: #FFFFFF;
   --sf-primary: #B85626;
@@ -148,6 +150,17 @@
     caret-color: var(--sf-on-surface);
     box-shadow: 0 0 0 1000px transparent inset;
     transition: background-color 999999s ease-in-out 0s, color 999999s ease-in-out 0s;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
   }
 
   * {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { ApiError, apiFetch, createIdempotencyKey } from '../lib/api';
+import { NumberInput } from './NumberInput';
 
 export function QuickRestockModal({ product, onClose, onSuccess }) {
   const [quantity, setQuantity] = useState(10);
@@ -86,15 +87,15 @@ export function QuickRestockModal({ product, onClose, onSuccess }) {
             <label htmlFor="restock-qty" className="text-[12px] font-semibold text-on-surface">
               Quantidade (disponível atual: {product.availableQty ?? 0})
             </label>
-            <input
+            <NumberInput
               id="restock-qty"
-              type="number"
               min={1}
               step={1}
               required
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
-              className="h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
+              wrapperClassName="w-full"
+              className="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface focus:border-brand-terracotta focus:outline-none"
             />
           </div>
 
